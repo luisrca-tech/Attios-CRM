@@ -1,6 +1,7 @@
 'use client';
 
 import { useAtom } from 'jotai';
+import { useHydrateAtoms } from 'jotai/utils';
 import { useEffect } from 'react';
 import { workspaceAtom } from '../atoms/current-workspace';
 
@@ -12,6 +13,7 @@ export function WorkspaceProvider({
 	workspace: string;
 	children: React.ReactNode;
 }) {
+	useHydrateAtoms([[workspaceAtom, workspace]]);
 	const [, setWorkspace] = useAtom(workspaceAtom);
 
 	useEffect(() => {
