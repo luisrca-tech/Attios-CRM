@@ -24,7 +24,16 @@ export const env = createEnv({
 	 * `NEXT_PUBLIC_`.
 	 */
 	client: {
-		NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string()
+		NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string(),
+		// Set to "true" to serve each workspace on its own subdomain
+		// ({workspace}.{NEXT_PUBLIC_WORKSPACE_ROOT_DOMAIN}). Any other value keeps
+		// single-host mode, required on hosts without wildcard subdomains (vercel.app).
+		NEXT_PUBLIC_WORKSPACE_SUBDOMAINS: z
+			.enum(['true', 'false'])
+			.default('false'),
+		// Host (with optional port) under which workspace subdomains live.
+		// Only read when NEXT_PUBLIC_WORKSPACE_SUBDOMAINS is "true".
+		NEXT_PUBLIC_WORKSPACE_ROOT_DOMAIN: z.string().default('localhost:3000')
 	},
 
 	/**
@@ -38,6 +47,10 @@ export const env = createEnv({
 		CLERK_FRONTEND_API: process.env.CLERK_FRONTEND_API,
 		NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:
 			process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
+		NEXT_PUBLIC_WORKSPACE_SUBDOMAINS:
+			process.env.NEXT_PUBLIC_WORKSPACE_SUBDOMAINS,
+		NEXT_PUBLIC_WORKSPACE_ROOT_DOMAIN:
+			process.env.NEXT_PUBLIC_WORKSPACE_ROOT_DOMAIN,
 		WEBHOOK_SECRET: process.env.WEBHOOK_SECRET,
 		CC_TEST_REPORTER_ID: process.env.CC_TEST_REPORTER_ID,
 		UPLOADTHING_TOKEN: process.env.UPLOADTHING_TOKEN

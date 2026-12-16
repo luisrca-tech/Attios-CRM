@@ -15,6 +15,27 @@ If you are not familiar with the different technologies used in this project, pl
 - [Tailwind CSS](https://tailwindcss.com)
 - [tRPC](https://trpc.io)
 
+## Workspace routing
+
+Each user belongs to one workspace. How the app finds it depends on two optional
+environment variables (see `src/utils/workspace.ts`):
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_WORKSPACE_SUBDOMAINS` | `false` | `true` serves each workspace on its own subdomain. |
+| `NEXT_PUBLIC_WORKSPACE_ROOT_DOMAIN` | `localhost:3000` | Host under which workspace subdomains live. Read only when subdomains are enabled. |
+
+- **Single-host mode (default).** Used on Vercel (`attios-crm.vercel.app`,
+  `attios-crm-dev.vercel.app` and preview URLs), which has no wildcard
+  subdomains. The host never identifies a workspace: the server resolves the
+  signed-in user's workspace from the database and every redirect stays on the
+  same host.
+- **Subdomain mode.** Set `NEXT_PUBLIC_WORKSPACE_SUBDOMAINS=true` locally to use
+  `acme.localhost:3000`, or together with
+  `NEXT_PUBLIC_WORKSPACE_ROOT_DOMAIN=example.com` on a custom domain with a
+  wildcard DNS record. Users on another workspace's subdomain are redirected to
+  their own.
+
 ## Learn More
 
 To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
