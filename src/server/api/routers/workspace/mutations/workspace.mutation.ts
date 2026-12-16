@@ -3,12 +3,13 @@ import { z } from 'zod';
 import { getCurrentUser } from '~/server/api/routers/utils/getCurrentUser';
 import { protectedProcedure } from '~/server/api/trpc';
 import { teamUsers, teams, users, workspaces } from '~/server/db/schema';
+import { createTeamSchema } from '../../teams/schemas/teams.schema';
 
 export const workspaceMutations = {
 	create: protectedProcedure
 		.input(
 			z.object({
-				workspace: z.string(),
+				workspace: createTeamSchema.shape.workspace,
 				teamName: z.string()
 			})
 		)

@@ -30,7 +30,19 @@ const normalizeHost = (value: string) =>
 		.trim()
 		.toLowerCase()
 		.replace(/^[a-z]+:\/\//, '')
-		.replace(/\/.*$/, '');
+		.replace(/\/.*$/, '')
+		.replace(/^(\*?\.)+/, '')
+		.replace(/\.(?=:\d+$|$)/, '');
+
+const WORKSPACE_NAME_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+const RESERVED_WORKSPACE_NAMES = new Set(['www']);
+
+/**
+ * A workspace name must be a single lowercase DNS label so that it can be a
+ * subdomain and resolve back to itself from the host.
+ */
+export const isValidWorkspaceName = (name: string) =>
+	WORKSPACE_NAME_PATTERN.test(name) && !RESERVED_WORKSPACE_NAMES.has(name);
 
 const stripPort = (host: string) => host.replace(/:\d+$/, '');
 
@@ -62,9 +74,7 @@ export const getWorkspaceFromHost = (
 	if (!hostname.endsWith(suffix)) return null;
 
 	const label = hostname.slice(0, -suffix.length);
-	if (!label || label.includes('.') || label === 'www') return null;
-
-	return label;
+	return isValidWorkspaceName(label) ? label : null;
 };
 
 /** Absolute URL of a path on a workspace subdomain. */
@@ -82,7 +92,7 @@ export const getWorkspaceSubdomainUrl = (
 /**
  * Where a signed-in user with a workspace must be sent when the current host
  * does not belong to that workspace. Null means "stay here". Single-host mode
- * never redirects across hosts.
+ * never redirects across hosts, and neither does an invalid workspace name.
  */
 export const getWorkspaceRedirectUrl = ({
 	host,
@@ -94,8 +104,13 @@ export const getWorkspaceRedirectUrl = ({
 	config: WorkspaceRoutingConfig;
 }): string | null => {
 	if (!config.subdomainsEnabled) return null;
-	if (getWorkspaceFromHost(host, config) === workspace) return null;
-	return getWorkspaceSubdomainUrl(workspace, '/', config);
+
+	const name = workspace.toLowerCase();
+	// A name that cannot be a subdomain would redirect forever (or off-site).
+	if (!isValidWorkspaceName(name)) return null;
+	if (getWorkspaceFromHost(host, config) === name) return null;
+
+	return getWorkspaceSubdomainUrl(name, '/', config);
 };
 
 /**
@@ -105,10 +120,12 @@ export const getWorkspaceRedirectUrl = ({
 export const getWorkspaceEntryUrl = (
 	workspace: string,
 	config: WorkspaceRoutingConfig
-) =>
-	config.subdomainsEnabled
-		? getWorkspaceSubdomainUrl(workspace, '/sign-in', config)
+) => {
+	const name = workspace.toLowerCase();
+	return config.subdomainsEnabled && isValidWorkspaceName(name)
+		? getWorkspaceSubdomainUrl(name, '/sign-in', config)
 		: '/';
+};
 
 /**
  * Where a signed-out visitor of the app goes. On the apex domain of subdomain

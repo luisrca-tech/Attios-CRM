@@ -5,6 +5,7 @@ import {
 	getWorkspaceEntryUrl,
 	getWorkspaceFromHost,
 	getWorkspaceRedirectUrl,
+	isValidWorkspaceName,
 	parseWorkspaceRoutingConfig
 } from '../workspace';
 
@@ -217,4 +218,91 @@ describe('getSignedOutRedirectPath', () => {
 			'/sign-up'
 		);
 	});
+});
+
+describe('subdomain mode edge cases', () => {
+	it.each([
+		['trailing dot', 'acme.example.com.', 'acme'],
+		['IP address', '127.0.0.1:3000', null],
+		['empty host', '', null],
+		['www on localhost', 'www.localhost:3000', null]
+	])('handles %s', (_, host, expected) => {
+		const config = host.includes('example') ? customDomain : localSubdomains;
+		expect(getWorkspaceFromHost(host, config)).toBe(expected);
+	});
+
+	it('ignores the port when matching the root domain', () => {
+		expect(getWorkspaceFromHost('acme.localhost:3001', localSubdomains)).toBe(
+			'acme'
+		);
+	});
+
+	it.each(['.example.com', '*.example.com', 'example.com/app'])(
+		'normalizes the root domain %s',
+		(rootDomain) => {
+			const config = parseWorkspaceRoutingConfig({
+				subdomains: 'true',
+				rootDomain
+			});
+			expect(config.rootDomain).toBe('example.com');
+			expect(getWorkspaceFromHost('acme.example.com', config)).toBe('acme');
+		}
+	);
+
+	it.each([
+		['localhost', localSubdomains],
+		['custom domain', customDomain]
+	])(
+		'redirects to a host that resolves back to the workspace on %s',
+		(_, config) => {
+			const redirectUrl = getWorkspaceRedirectUrl({
+				host: 'other.unrelated.test',
+				workspace: 'acme-1',
+				config
+			});
+			expect(redirectUrl).not.toBeNull();
+			const { host } = new URL(redirectUrl as string);
+			expect(getWorkspaceFromHost(host, config)).toBe('acme-1');
+			expect(
+				getWorkspaceRedirectUrl({ host, workspace: 'acme-1', config })
+			).toBeNull();
+		}
+	);
+
+	it('matches workspaces case-insensitively', () => {
+		expect(
+			getWorkspaceRedirectUrl({
+				host: 'acme.example.com',
+				workspace: 'Acme',
+				config: customDomain
+			})
+		).toBeNull();
+	});
+
+	it.each(['a.b', 'www', 'evil.com/#', 'with space', '-acme', ''])(
+		'never builds a cross-host URL for the invalid workspace %j',
+		(workspace) => {
+			expect(
+				getWorkspaceRedirectUrl({
+					host: 'other.example.com',
+					workspace,
+					config: customDomain
+				})
+			).toBeNull();
+			expect(getWorkspaceEntryUrl(workspace, customDomain)).toBe('/');
+		}
+	);
+});
+
+describe('isValidWorkspaceName', () => {
+	it.each(['acme', 'acme-1', '123'])('accepts %s', (name) => {
+		expect(isValidWorkspaceName(name)).toBe(true);
+	});
+
+	it.each(['', 'www', 'Acme', 'a.b', '-acme', 'acme-', 'a b', 'a'.repeat(64)])(
+		'rejects %j',
+		(name) => {
+			expect(isValidWorkspaceName(name)).toBe(false);
+		}
+	);
 });
