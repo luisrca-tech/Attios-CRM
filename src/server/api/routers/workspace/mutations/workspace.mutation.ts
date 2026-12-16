@@ -10,7 +10,7 @@ export const workspaceMutations = {
 		.input(
 			z.object({
 				workspace: createTeamSchema.shape.workspace,
-				teamName: z.string()
+				teamName: createTeamSchema.shape.name
 			})
 		)
 		.mutation(async ({ ctx, input }) => {

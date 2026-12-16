@@ -12,7 +12,8 @@ import {
 const singleHost: WorkspaceRoutingConfig = parseWorkspaceRoutingConfig({});
 
 const localSubdomains: WorkspaceRoutingConfig = parseWorkspaceRoutingConfig({
-	subdomains: 'true'
+	subdomains: 'true',
+	rootDomain: 'localhost:3000'
 });
 
 const customDomain: WorkspaceRoutingConfig = parseWorkspaceRoutingConfig({
@@ -35,8 +36,16 @@ describe('parseWorkspaceRoutingConfig', () => {
 		expect(localSubdomains.subdomainsEnabled).toBe(true);
 	});
 
-	it('defaults the root domain to localhost:3000', () => {
-		expect(localSubdomains.rootDomain).toBe('localhost:3000');
+	it('stays single-host when subdomains are enabled without a root domain', () => {
+		const config = parseWorkspaceRoutingConfig({ subdomains: 'true' });
+		expect(config.subdomainsEnabled).toBe(false);
+		expect(
+			getWorkspaceRedirectUrl({
+				host: 'attios-crm.vercel.app',
+				workspace: 'acme',
+				config
+			})
+		).toBeNull();
 	});
 
 	it('normalizes the root domain', () => {
@@ -222,12 +231,12 @@ describe('getSignedOutRedirectPath', () => {
 
 describe('subdomain mode edge cases', () => {
 	it.each([
-		['trailing dot', 'acme.example.com.', 'acme'],
-		['IP address', '127.0.0.1:3000', null],
-		['empty host', '', null],
-		['www on localhost', 'www.localhost:3000', null]
-	])('handles %s', (_, host, expected) => {
-		const config = host.includes('example') ? customDomain : localSubdomains;
+		['trailing dot', 'acme.example.com.', customDomain, 'acme'],
+		['trailing dots and port', 'acme.example.com..:3000', customDomain, 'acme'],
+		['IP address', '127.0.0.1:3000', localSubdomains, null],
+		['empty host', '', localSubdomains, null],
+		['www on localhost', 'www.localhost:3000', localSubdomains, null]
+	])('handles %s', (_, host, config, expected) => {
 		expect(getWorkspaceFromHost(host, config)).toBe(expected);
 	});
 
@@ -299,10 +308,24 @@ describe('isValidWorkspaceName', () => {
 		expect(isValidWorkspaceName(name)).toBe(true);
 	});
 
-	it.each(['', 'www', 'Acme', 'a.b', '-acme', 'acme-', 'a b', 'a'.repeat(64)])(
-		'rejects %j',
-		(name) => {
-			expect(isValidWorkspaceName(name)).toBe(false);
-		}
-	);
+	it.each([
+		'',
+		'www',
+		'api',
+		'app',
+		'admin',
+		'mail',
+		'clerk',
+		'accounts',
+		'clkmail',
+		'localhost',
+		'Acme',
+		'a.b',
+		'-acme',
+		'acme-',
+		'a b',
+		'a'.repeat(64)
+	])('rejects %j', (name) => {
+		expect(isValidWorkspaceName(name)).toBe(false);
+	});
 });

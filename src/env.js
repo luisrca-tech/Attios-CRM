@@ -31,7 +31,8 @@ export const env = createEnv({
 		// (vercel.app). Parsed by src/utils/workspace.ts.
 		NEXT_PUBLIC_WORKSPACE_SUBDOMAINS: z.string().optional(),
 		// Host (with optional port) under which workspace subdomains live.
-		// Defaults to localhost:3000. Only read in subdomain mode.
+		// Required for subdomain mode (e.g. localhost:3000 or example.com); without
+		// it the app stays in single-host mode.
 		NEXT_PUBLIC_WORKSPACE_ROOT_DOMAIN: z.string().optional()
 	},
 

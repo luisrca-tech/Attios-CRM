@@ -23,18 +23,21 @@ environment variables (see `src/utils/workspace.ts`):
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `NEXT_PUBLIC_WORKSPACE_SUBDOMAINS` | `false` | `true` serves each workspace on its own subdomain. |
-| `NEXT_PUBLIC_WORKSPACE_ROOT_DOMAIN` | `localhost:3000` | Host under which workspace subdomains live. Read only when subdomains are enabled. |
+| `NEXT_PUBLIC_WORKSPACE_ROOT_DOMAIN` | unset | Host under which workspace subdomains live, e.g. `localhost:3000`. Required for subdomain mode; without it the app stays single-host. |
 
 - **Single-host mode (default).** Used on Vercel (`attios-crm.vercel.app`,
   `attios-crm-dev.vercel.app` and preview URLs), which has no wildcard
   subdomains. The host never identifies a workspace: the server resolves the
   signed-in user's workspace from the database and every redirect stays on the
   same host.
-- **Subdomain mode.** Set `NEXT_PUBLIC_WORKSPACE_SUBDOMAINS=true` locally to use
-  `acme.localhost:3000`, or together with
-  `NEXT_PUBLIC_WORKSPACE_ROOT_DOMAIN=example.com` on a custom domain with a
+- **Subdomain mode.** Set `NEXT_PUBLIC_WORKSPACE_SUBDOMAINS=true` with
+  `NEXT_PUBLIC_WORKSPACE_ROOT_DOMAIN=localhost:3000` locally to use
+  `acme.localhost:3000`, or with `example.com` on a custom domain with a
   wildcard DNS record. Users on another workspace's subdomain are redirected to
-  their own.
+  their own. The request `Host` header must reach the app unchanged.
+- Workspace names must be lowercase DNS labels (letters, digits, inner
+  hyphens, at most 63 characters), and a few names such as `www`, `api` and
+  `clerk` are reserved. The form and the server enforce this in both modes.
 
 ## Learn More
 

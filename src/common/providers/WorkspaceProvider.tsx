@@ -16,6 +16,7 @@ export function WorkspaceProvider({
 	useHydrateAtoms([[workspaceAtom, workspace]]);
 	const [, setWorkspace] = useAtom(workspaceAtom);
 
+	// Hydration covers the first render; the effect covers later prop changes.
 	useEffect(() => {
 		setWorkspace(workspace);
 	}, [workspace, setWorkspace]);

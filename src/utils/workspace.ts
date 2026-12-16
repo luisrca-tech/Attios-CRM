@@ -7,7 +7,7 @@
  *   workspace is the authenticated user's workspace, resolved on the server.
  * - Subdomain: each workspace lives on `{workspace}.{rootDomain}` (for example
  *   `acme.localhost:3000` or `acme.example.com`). Enabled only with
- *   `NEXT_PUBLIC_WORKSPACE_SUBDOMAINS=true`.
+ *   `NEXT_PUBLIC_WORKSPACE_SUBDOMAINS=true` and `NEXT_PUBLIC_WORKSPACE_ROOT_DOMAIN`.
  *
  * Everything here is pure so it can be unit tested without env or request state.
  */
@@ -23,8 +23,6 @@ export type RawWorkspaceRoutingConfig = {
 	rootDomain?: string;
 };
 
-const DEFAULT_ROOT_DOMAIN = 'localhost:3000';
-
 const normalizeHost = (value: string) =>
 	value
 		.trim()
@@ -32,10 +30,21 @@ const normalizeHost = (value: string) =>
 		.replace(/^[a-z]+:\/\//, '')
 		.replace(/\/.*$/, '')
 		.replace(/^(\*?\.)+/, '')
-		.replace(/\.(?=:\d+$|$)/, '');
+		.replace(/\.+(?=:\d+$|$)/, '');
 
 const WORKSPACE_NAME_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
-const RESERVED_WORKSPACE_NAMES = new Set(['www']);
+// Hostnames commonly taken by explicit DNS records (web, API, mail, Clerk).
+const RESERVED_WORKSPACE_NAMES = new Set([
+	'www',
+	'api',
+	'app',
+	'admin',
+	'mail',
+	'clerk',
+	'accounts',
+	'clkmail',
+	'localhost'
+]);
 
 /**
  * A workspace name must be a single lowercase DNS label so that it can be a
@@ -49,13 +58,21 @@ const stripPort = (host: string) => host.replace(/:\d+$/, '');
 const isLocalHostname = (hostname: string) =>
 	hostname === 'localhost' || hostname.endsWith('.localhost');
 
+/**
+ * Subdomain mode needs both the flag and a root domain: guessing a root domain
+ * would send users of a misconfigured deployment to a host that does not exist.
+ */
 export const parseWorkspaceRoutingConfig = ({
 	subdomains,
 	rootDomain
-}: RawWorkspaceRoutingConfig): WorkspaceRoutingConfig => ({
-	subdomainsEnabled: subdomains?.trim() === 'true',
-	rootDomain: normalizeHost(rootDomain ?? '') || DEFAULT_ROOT_DOMAIN
-});
+}: RawWorkspaceRoutingConfig): WorkspaceRoutingConfig => {
+	const normalizedRootDomain = normalizeHost(rootDomain ?? '');
+	return {
+		subdomainsEnabled:
+			subdomains?.trim() === 'true' && normalizedRootDomain !== '',
+		rootDomain: normalizedRootDomain
+	};
+};
 
 /**
  * Returns the workspace encoded in the request host, or null when the host
