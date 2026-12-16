@@ -25,15 +25,14 @@ export const env = createEnv({
 	 */
 	client: {
 		NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string(),
-		// Set to "true" to serve each workspace on its own subdomain
-		// ({workspace}.{NEXT_PUBLIC_WORKSPACE_ROOT_DOMAIN}). Any other value keeps
-		// single-host mode, required on hosts without wildcard subdomains (vercel.app).
-		NEXT_PUBLIC_WORKSPACE_SUBDOMAINS: z
-			.enum(['true', 'false'])
-			.default('false'),
+		// "true" serves each workspace on its own subdomain
+		// ({workspace}.{NEXT_PUBLIC_WORKSPACE_ROOT_DOMAIN}). Unset or any other value
+		// keeps single-host mode, required on hosts without wildcard subdomains
+		// (vercel.app). Parsed by src/utils/workspace.ts.
+		NEXT_PUBLIC_WORKSPACE_SUBDOMAINS: z.string().optional(),
 		// Host (with optional port) under which workspace subdomains live.
-		// Only read when NEXT_PUBLIC_WORKSPACE_SUBDOMAINS is "true".
-		NEXT_PUBLIC_WORKSPACE_ROOT_DOMAIN: z.string().default('localhost:3000')
+		// Defaults to localhost:3000. Only read in subdomain mode.
+		NEXT_PUBLIC_WORKSPACE_ROOT_DOMAIN: z.string().optional()
 	},
 
 	/**
