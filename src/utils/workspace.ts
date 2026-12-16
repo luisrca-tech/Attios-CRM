@@ -69,7 +69,7 @@ export const parseWorkspaceRoutingConfig = ({
 	const normalizedRootDomain = normalizeHost(rootDomain ?? '');
 	return {
 		subdomainsEnabled:
-			subdomains?.trim() === 'true' && normalizedRootDomain !== '',
+			subdomains?.trim() === 'true' && stripPort(normalizedRootDomain) !== '',
 		rootDomain: normalizedRootDomain
 	};
 };

@@ -8,6 +8,6 @@ export const createTeamSchema = z.object({
 		.min(1, { message: 'Workspace is required' })
 		.refine(isValidWorkspaceName, {
 			message:
-				'Workspace must use lowercase letters, numbers and inner hyphens (max 63 characters, not "www")'
+				'Workspace must use lowercase letters, numbers and inner hyphens (max 63 characters, not a reserved name such as "www")'
 		})
 });

@@ -36,6 +36,13 @@ describe('parseWorkspaceRoutingConfig', () => {
 		expect(localSubdomains.subdomainsEnabled).toBe(true);
 	});
 
+	it('stays single-host when the root domain has no hostname', () => {
+		expect(
+			parseWorkspaceRoutingConfig({ subdomains: 'true', rootDomain: ':3000' })
+				.subdomainsEnabled
+		).toBe(false);
+	});
+
 	it('stays single-host when subdomains are enabled without a root domain', () => {
 		const config = parseWorkspaceRoutingConfig({ subdomains: 'true' });
 		expect(config.subdomainsEnabled).toBe(false);
