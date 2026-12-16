@@ -18,7 +18,6 @@ import { GenericGridSkeleton } from "../../common/components/ui/GenericGridSkele
 import { GenericListSkeleton } from "../../common/components/ui/GenericListSkeleton";
 import { Icon } from "../../common/components/ui/Icons/_index";
 import { ViewTypeSelector } from "../../common/components/ui/ViewTypeSelector";
-import { useWorkspace } from "../workspace/hooks/useWorkspace";
 import { productGridColumns } from "./ProductGridColumns";
 import { productListColumns } from "./ProductListColumns";
 import { NewProductModal } from "./components/NewProductModal";
@@ -110,8 +109,6 @@ export function ProductsTable() {
     maxItemPerPage
   );
 
-  const { workspace } = useWorkspace();
-
   const totalPagesQuery = api.product.getTotalPages.useQuery({
     pageSize,
     search,
@@ -119,7 +116,6 @@ export function ProductsTable() {
       quantity: quantityFilter || undefined,
       price: priceFilter || undefined,
       category: categoryFilter || undefined,
-      subdomain: workspace || "",
     },
   });
 
@@ -133,7 +129,6 @@ export function ProductsTable() {
         quantity: quantityFilter || undefined,
         price: priceFilter || undefined,
         category: categoryFilter || undefined,
-        subdomain: workspace || "",
       },
     },
     {
