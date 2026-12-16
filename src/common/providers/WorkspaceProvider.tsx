@@ -1,18 +1,24 @@
 'use client';
 
 import { useAtom } from 'jotai';
-import { useWorkspace } from '~/features/workspace/hooks/useWorkspace';
-import { workspaceAtom } from '../atoms/current-workspace';
+import { useHydrateAtoms } from 'jotai/utils';
 import { useEffect } from 'react';
+import { workspaceAtom } from '../atoms/current-workspace';
 
-export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
-	const { workspace } = useWorkspace();
+/** Exposes the signed-in user's workspace, resolved on the server, to the client. */
+export function WorkspaceProvider({
+	workspace,
+	children
+}: {
+	workspace: string;
+	children: React.ReactNode;
+}) {
+	useHydrateAtoms([[workspaceAtom, workspace]]);
 	const [, setWorkspace] = useAtom(workspaceAtom);
 
+	// Hydration covers the first render; the effect covers later prop changes.
 	useEffect(() => {
-		if (workspace) {
-			setWorkspace(workspace);
-		}
+		setWorkspace(workspace);
 	}, [workspace, setWorkspace]);
 
 	return <>{children}</>;

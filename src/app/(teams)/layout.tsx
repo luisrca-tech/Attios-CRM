@@ -2,9 +2,11 @@ import '~/styles/globals.css';
 
 import { auth } from '@clerk/nextjs/server';
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { api } from '~/trpc/server';
-import { getServerWorkspaceDomain } from '~/utils/workspace';
+import { getWorkspaceRedirectUrl } from '~/utils/workspace';
+import { workspaceRoutingConfig } from '~/utils/workspaceConfig';
 
 export const metadata: Metadata = {
 	title: 'Attios',
@@ -29,10 +31,14 @@ export default async function RootLayout({
 	}
 
 	if (user.workspaces) {
-		const domain = getServerWorkspaceDomain(user.workspaces.workspace);
-		if (domain) {
-			redirect(domain);
-		}
+		const host = headers().get('host') ?? '';
+		redirect(
+			getWorkspaceRedirectUrl({
+				host,
+				workspace: user.workspaces.workspace,
+				config: workspaceRoutingConfig
+			}) ?? '/'
+		);
 	}
 
 	return <>{children}</>;

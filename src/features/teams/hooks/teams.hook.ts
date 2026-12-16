@@ -1,7 +1,8 @@
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { api } from '~/trpc/react';
-import { getWorkspaceDomain } from '~/utils/workspace';
+import { getWorkspaceEntryUrl } from '~/utils/workspace';
+import { workspaceRoutingConfig } from '~/utils/workspaceConfig';
 
 type UseTeamsProps = {
 	isFirstTeam?: boolean;
@@ -12,11 +13,12 @@ export const useTeams = ({ isFirstTeam = false }: UseTeamsProps) => {
 
 	const createTeam = api.workspace.create.useMutation({
 		onSuccess: (data) => {
-			toast.success('Team and subdomain created successfully!');
+			toast.success('Team and workspace created successfully!');
 			if (isFirstTeam) {
 				router.refresh();
-				const domain = getWorkspaceDomain(data.workspace);
-				router.push(`${domain}/sign-in`);
+				router.push(
+					getWorkspaceEntryUrl(data.workspace, workspaceRoutingConfig)
+				);
 			}
 		},
 		onError: () => {
