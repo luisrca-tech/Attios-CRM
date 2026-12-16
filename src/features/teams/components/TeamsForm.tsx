@@ -10,6 +10,7 @@ import ErrorMessage from '~/common/components/ui/ErrorMessage';
 import { Input } from '~/common/components/ui/Input';
 import { createTeamSchema } from '~/server/api/routers/teams/schemas/teams.schema';
 import type { CreateTeamInputType } from '~/server/api/routers/teams/types/teams.type';
+import { workspaceRoutingConfig } from '~/utils/workspaceConfig';
 import { useTeams } from '../hooks/teams.hook';
 
 // TODO: handle the global state of the team to be able to relate the team to the lead and product
@@ -77,9 +78,11 @@ export default function TeamsForm({ isFirstTeam = false }: TeamsFormProps) {
 							placeholder="your-team"
 						/>
 					</Input.Root>
-					<span className="inline-flex items-center rounded-r-md border border-gray-300 border-l-0 bg-gray-50 px-3 text-gray-500 text-sm">
-						.attios.com
-					</span>
+					{workspaceRoutingConfig.subdomainsEnabled && (
+						<span className="inline-flex items-center rounded-r-md border border-gray-300 border-l-0 bg-gray-50 px-3 text-gray-500 text-sm">
+							.{workspaceRoutingConfig.rootDomain}
+						</span>
+					)}
 				</div>
 				<ErrorMessage>{errors.workspace?.message}</ErrorMessage>
 			</div>
