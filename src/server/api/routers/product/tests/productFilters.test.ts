@@ -34,7 +34,8 @@ describe('Product Filters', () => {
 			const result = await caller.product.getProductsPaginated({
 				page: 1,
 				pageSize: 10,
-				search: searchTerm
+				search: searchTerm,
+				filters: {}
 			});
 
 			expect(result).toHaveLength(1);
@@ -52,7 +53,8 @@ describe('Product Filters', () => {
 			const result = await caller.product.getProductsPaginated({
 				page: 1,
 				pageSize: 10,
-				search: 'NonexistentProduct'
+				search: 'NonexistentProduct',
+				filters: {}
 			});
 
 			expect(result).toHaveLength(0);
